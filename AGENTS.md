@@ -7,10 +7,13 @@ over the same sessions. The problem: `README.md`.
 ## Repository Layout
 
 ```
-docs/adr/     Architecture decision records, NNNN-<title>.md
-docs/spec/    The behaviour the script implements, one document per area; the contract
-              its tests check, criteria named by document prefix
-CHANGELOG.md  Keep a Changelog
+claude-account.mjs  The script: every command, using only Node.js's own modules
+layout.txt          The layout of an account folder, read by the script
+tests/              node:test suites, one per spec document, named by criterion: npm test
+docs/adr/           Architecture decision records, NNNN-<title>.md
+docs/spec/          The behaviour the script implements, one document per area; the contract
+                    its tests check, criteria named by document prefix
+CHANGELOG.md        Keep a Changelog
 ```
 
 ## Conventions

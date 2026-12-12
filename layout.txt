@@ -1,0 +1,45 @@
+# The layout of an account folder: one entry per line, `<kind> <value>`.
+# docs/spec/account-folder.md states each kind. Order carries no meaning; entries of
+# one kind are kept in alphabetical order.
+
+# Folders each account keeps for itself: the registry of running processes, daemon and
+# Remote Control state, caches and other state of one login.
+per-account-dir .doctor-backup
+per-account-dir backups
+per-account-dir cache
+per-account-dir daemon
+per-account-dir debug
+per-account-dir downloads
+per-account-dir feedback
+per-account-dir ide
+per-account-dir jobs
+per-account-dir sessions
+per-account-dir shell-snapshots
+per-account-dir state
+per-account-dir statsig
+per-account-dir telemetry
+per-account-dir tmp
+
+# Folders a store holds from the start, so that a new store has them to link.
+shared-dir agents
+shared-dir commands
+shared-dir file-history
+shared-dir hooks
+shared-dir plans
+shared-dir plugins
+shared-dir projects
+shared-dir session-env
+shared-dir skills
+
+# Files linked from the store; every *.md file of the store is linked as well. CLAUDE.md is
+# the user memory: a new store holds an empty one, so that no account writes its own.
+shared-file CLAUDE.md
+shared-file history.jsonl
+shared-file settings.json
+
+# Keys a new .claude.json receives.
+copied-key autoUpdates
+copied-key hasCompletedOnboarding
+copied-key installMethod
+copied-key lastOnboardingVersion
+copied-key theme

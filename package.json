@@ -1,0 +1,9 @@
+{
+  "name": "claude-accounts",
+  "private": true,
+  "description": "Several Claude Code accounts on one computer over one set of sessions",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" }
+}
