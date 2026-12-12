@@ -19,14 +19,43 @@ group; a computer may hold several groups, which share nothing with each other. 
 
 ## Platforms
 
-One script, `claude-account.mjs`, runs on every platform under Node.js 20 or later and
-needs no `npm install`.
+One script, `claude-account.mjs`, runs on Windows and Linux under Node.js 20 or later and
+needs no `npm install`. macOS is not supported: there is no Mac to test it on.
 
 | Platform | Needs besides Node.js |
 |---|---|
 | Windows 10 1703 and later | Developer Mode or an elevated shell, for file symlinks |
 | Linux, WSL | nothing |
-| macOS | nothing |
+
+## Usage
+
+```sh
+node claude-account.mjs add work                  # ~/.claude-work over the store ~/.claude
+node claude-account.mjs add lab --store ~/lab     # another group, over its own store
+claude-work /login                                # once per account, then /remote-control
+claude-work --resume <id>                         # continue a session left under another account
+node claude-account.mjs doctor --fix              # find and repair what sync cannot settle
+```
+
+The launcher `claude-<name>` is written to `~/bin` on Windows and `~/.local/bin`
+elsewhere, or to `CLAUDE_ACCOUNTS_BIN`; that folder belongs on `PATH`. Every command is
+stated in `docs/spec/`. Tests: `npm test`.
+
+## Moving From a Hand-Made Setup
+
+Account folders `~/.claude-<name>` whose items already link into `~/.claude` become
+accounts of the script without being recreated:
+
+1. Close every Claude Code of those accounts.
+2. Name in `~/.claude/claude-accounts.txt` what the hand-made setup kept apart from
+   `layout.txt`: a folder each account keeps for itself as `per-account-dir <name>`, a file
+   to share as `shared-file <name>`.
+3. Run `node claude-account.mjs doctor` to see what it would change, then
+   `node claude-account.mjs doctor --fix`. It records `~/.claude` as the store of each
+   account, replaces each launcher that sets `CLAUDE_CONFIG_DIR` to the account folder, and
+   reports what it cannot repair.
+4. Delete the script of the hand-made setup once `doctor` reports every account `ok`: the
+   launchers no longer call it.
 
 ## Documentation
 

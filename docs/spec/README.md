@@ -30,20 +30,20 @@ tests of the script name in turn.
 | shared store | the folder holding the one copy of everything the accounts of a group share; chosen at `add`, `~/.claude` (`%USERPROFILE%\.claude` on Windows) when none is chosen |
 | group | the accounts whose folders record the same shared store |
 | account | a Claude Code login with its own folder `~/.claude-<name>`, used as `CLAUDE_CONFIG_DIR` |
+| account folder | a folder `~/.claude-<name>` holding `claude-accounts.json` or at least one link; a copy of a config folder, holding neither, is no account folder |
 | account name | lowercase letters, digits, `_` and `-`, starting with a letter or a digit |
 | launcher | `claude-<name>` (`claude-<name>.cmd` on Windows): syncs the account, then runs `claude` with `CLAUDE_CONFIG_DIR` set to the account folder |
 | layout | `layout.txt` beside the script, extended by `claude-accounts.txt` in the group's shared store when that file exists |
 
 ## Platforms
 
-`claude-account.mjs` runs on every platform under Node.js 20 or later, using only
+`claude-account.mjs` runs on Windows and Linux under Node.js 20 or later, using only
 Node.js's own modules.
 
 | Platform | Needs besides Node.js |
 |---|---|
-| Windows 10 1703+ | Developer Mode or an elevated shell for file symlinks; folders are linked as junctions |
+| Windows 10 1703+ | Developer Mode or an elevated shell for file symlinks; folders are linked as junctions, so a store lies on a local volume |
 | Linux, WSL | nothing |
-| macOS | nothing |
 
 The script runs the same from any shell, Git Bash included: Node.js creates real links
 whichever shell starts it.
@@ -70,18 +70,28 @@ node claude-account.mjs doctor [<name>] [--fix]
 | Status | When |
 |---|---|
 | 0 | done; for `doctor`, no problem remains |
-| 1 | for `doctor`, a problem remains; for `add` and `move-store`, a path [store.md](store.md) refuses; otherwise the shared store or the account folder is missing, or a conflict: a real item stands where a link belongs, or a link cannot be created. A conflicting item is never moved or overwritten |
-| 2 | usage: unknown command, invalid name, wrong number of arguments, Node.js older than 20 |
+| 1 | for `doctor`, a problem remains; for `add` and `move-store`, a path [store.md](store.md) refuses; for `remove` and `move-store`, a folder that is no account folder, or a Claude Code running; otherwise the shared store or the account folder is missing, or a conflict: a real item stands where a link belongs, or a link cannot be created. A conflicting item is never moved or overwritten |
+| 2 | usage: unknown command, invalid name, wrong number of arguments, Node.js older than 20, macOS |
+| 3 | `sync` of an account whose store a `move-store` left unfinished ([store.md](store.md)) |
 
-The launcher runs `claude` whatever the sync status was: a conflict leaves the account
-usable and is printed on every start until resolved.
+An error prints one line naming what failed, and for a damaged account the command that
+repairs it; a stack trace is no message.
+
+The launcher runs `claude` whatever the sync status was, except 3: a conflict leaves the
+account usable and is printed on every start until resolved.
 
 ## Acceptance Criteria
 
 - **CLI-1.** Given an invalid name or command, then the script exits 2 and changes nothing.
+- **CLI-2.** Given an account whose `claude-accounts.json` is not valid JSON, when `add`,
+  `sync` or `move-store` names it, then it exits 1 with a message naming `doctor <name>
+  --fix` and no stack trace; given a `--store` naming a file, then `add` exits 1 and creates
+  no account folder.
+- **CLI-3.** Given macOS, when any command runs, then it exits 2 and changes nothing.
 
 ## Out of Scope
 
+- macOS: there is no Mac to test the script on.
 - Sharing between computers.
 - Logging in: each account runs `/login` once through its launcher, then `/remote-control`.
 - Two processes writing the same session at once: a session is resumed under another
