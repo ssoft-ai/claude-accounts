@@ -19,14 +19,13 @@ group; a computer may hold several groups, which share nothing with each other. 
 
 ## Platforms
 
-One script, `claude-account.mjs`, runs on every platform under Node.js 20 or later and
-needs no `npm install`.
+One script, `claude-account.mjs`, runs on Windows and Linux under Node.js 20 or later and
+needs no `npm install`. macOS is not supported: there is no Mac to test it on.
 
 | Platform | Needs besides Node.js |
 |---|---|
 | Windows 10 1703 and later | Developer Mode or an elevated shell, for file symlinks |
 | Linux, WSL | nothing |
-| macOS | nothing |
 
 ## Documentation
 

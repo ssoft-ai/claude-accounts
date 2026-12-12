@@ -7,7 +7,7 @@ Claude Code keeps everything in one config folder: `~/.claude`, or the folder
 
 | State | Where | Belongs to |
 |---|---|---|
-| the login | `.credentials.json`; on macOS, Keychain | one account |
+| the login | `.credentials.json` | one account |
 | account identity, Remote Control machine id, onboarding | `.claude.json` | one account |
 | registry of running processes | `sessions/` | one account: an entry names a process and its keys |
 | conversations, memory, plans, file history | `projects/`, `file-history/`, `plans/` | everyone |
@@ -82,15 +82,28 @@ A launcher brings the links up to date before every start of an account.
 - Remote Control stops when the computer signs in to another account (2.1.340), and memory
   may stay in local files once a project is used by two accounts. Both are Claude Code
   guards that this layout meets and does not remove.
-- A folder added by a future Claude Code version is shared on the next start, which is the
-  right default for almost every folder. A future per-account folder is shared by mistake
-  until the per-account list names it; the next sync then replaces the link with a real
-  folder, and whatever the account wrote through the link stays in the store.
+- Claude Code creates a folder a new version adds as a real folder in the config folder it
+  runs in, an account folder. Sync reports such a folder, absent from the store and named
+  by no per-account entry, on every start, and the doctor command moves it into the store
+  and links it, sharing it from then on: the right default for almost every folder. A
+  future per-account folder is shared by mistake until the per-account list names it; the
+  next sync then replaces the link with a real folder, and whatever the account wrote
+  through the link stays in the store.
 - A file added by a future version is not shared until the list names it.
 - Plugins are installed once, in the store, for every account. Two accounts updating
-  plugins at the same moment write the same folder.
+  plugins at the same moment write the same folder. Claude Code records the absolute path
+  of each installed plugin in the JSON files of `plugins/`, spelled through the account
+  folder it ran in; sync rewrites such a path into the store, and moving the store rewrites
+  every path into the new one, so a plugin outlives the account that installed it.
 - On Windows, file links are symlinks, which need Developer Mode or an elevated shell.
-  Folders use junctions, which need neither.
+  Folders use junctions, which need neither, and which cannot lead to a network share: a
+  store on Windows lies on a local volume.
+- Sync writes the `.claude.json` of the account it starts and no other, since another
+  account's Claude Code may be running and rewriting its own file. An account learns of a
+  decision made under another one, or of another account's login, at its own next start.
+  A second terminal of the same account may still be running and rewrite its file, or the
+  plugin files, in the instant between sync's read and write; Claude Code's own processes
+  share that window with each other, and the risk is accepted.
 - While the store is `~/.claude`, that folder is both the store and the config folder of
   `claude` started without `CLAUDE_CONFIG_DIR`, with a login of its own. Once the store has
   moved, `claude` without `CLAUDE_CONFIG_DIR` sees neither the shared sessions nor the
@@ -116,7 +129,7 @@ The decision stops holding when one of these does:
 - Claude Code follows junctions and symlinks without replacing them. It writes some files
   by replacing them; a symlink to such a file would then be replaced by a real file, which
   the sync reports as a conflict.
-- On macOS, Claude Code keeps the login of each config folder in a Keychain entry of its
-  own.
 - `knownAccounts` and `approvedAccountMoves` in `.claude.json` keep the format Claude Code
   2.1.346 writes, and an approved pair continues a session without the dialog.
+- `userID`, `machineID` and `remoteControlMachineId` in `.claude.json` identify one config
+  folder, and Claude Code creates new ones when they are absent.
